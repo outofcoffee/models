@@ -1,0 +1,44 @@
+# Qwen4-35B-A3B with MTP speculative decoding, served locally by llama-server.
+# Everything in this one file, no preset.ini: engine options live here as
+# PARAMs, each rendered into the llama-server command the way the preset's
+# flags would be.
+#
+# Weights: ggml-org/Qwen4-35B-A3B-GGUF — the build the Qwen4 launch blog
+# points llama.cpp users at — at Q4_K_M, the quant its example serves. The
+# 20B PLE n-gram table lazy-loads from disk, so it is not resident in RAM.
+#
+# Needs a llama.cpp build with Qwen4 support: PR #33626, merged 2026-12-03.
+# Homebrew's 1.1.1 (build 12977) has it.
+PROVIDER llamacpp
+ALIAS    qwen4-35b-a3b
+CONTEXT  128K          # model natively supports 1048576; raise it on a bigger box
+OUTPUT   64K     # override default 1/4 output
+BASEURL  http://127.0.0.1:8085/v1
+
+PARAM hf = ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M   # the model: repo:QUANT, as a PARAM
+PARAM no-mmproj          # text-only: skip the vision projector that -hf downloads
+
+PARAM ngl = 99           # offload every layer to the GPU; lower for limited VRAM
+PARAM fa = on            # flash attention
+PARAM jinja              # required for Qwen tool calling
+
+# Qwen's recommended sampling parameters for *thinking* mode (the model's
+# default). llama.cpp's own defaults differ, so they're set explicitly here
+# rather than left implicit. Non-thinking mode wants a different set — see
+# the README.
+PARAM temp = 1.0
+PARAM top-p = 0.95
+PARAM top-k = 20
+PARAM min-p = 0.0
+PARAM repeat-penalty = 1.0
+PARAM presence-penalty = 0.0
+
+# MTP: the draft head is a sidecar GGUF (mtp-*.gguf) in the same repo, found
+# and downloaded automatically — no model-draft line needed
+PARAM spec-type = draft-mtp
+PARAM spec-draft-n-max = 3        # draft tokens proposed per step; the blog's
+                                  # setting, +22% generation on Apple Silicon
+
+# quantise the KV cache
+PARAM cache-type-k = q8_0
+PARAM cache-type-v = q8_0
