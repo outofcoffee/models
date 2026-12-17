@@ -1,0 +1,50 @@
+# Mistral NemoChonk-Nano-95B-A7B-Preview on vLLM, on a cloud GPU.
+#
+# A sparse MoE: 95.2B total, 6.7B active (512 routed experts, top-10, plus a
+# shared expert), linear-attention hybrid, 1M native context. The repo ships
+# Mistral's native "consolidated" safetensors (MXFP4, 63.3 GB) with
+# params.json and tekken.json, no config.json, so vLLM reads it with the
+# mistral tokenizer/config/load formats below.
+#
+# 63 GB of weights does not fit a 32 GB Mac, and the model card gives no
+# llama.cpp, MLX or Ollama path, so this is cloud-only. The model card
+# targets one H100/H200 or a datacenter Blackwell; the node is meant for
+# g7e.2xlarge (RTX PRO 6000 Blackwell, 96 GB), the same as dev-1.
+#
+# Engine caveat: the card's serving path is Mistral's vLLM fork
+# (github.com/mistral/Mistral5-NemoChonk-Preview), described as a reference
+# implementation. The runner AMI carries the vLLM that `spinloop cloud bake`
+# installs, so this only loads once that vLLM supports the architecture.
+# See the README.
+PROVIDER vllm
+ALIAS    nemochonk-nano-95b-a7b
+MODEL    mistralai/NemoChonk-Nano-95B-A7B-Preview
+CONTEXT  131072    # native window is 1048576; ~30 GB is left for KV on a
+                   # 96 GB card after the weights, so start at 128K and raise
+                   # it once the startup log shows the KV cache capacity
+ENV AWS_REGION=us-east-1
+
+# Mistral-format checkpoint: no Hugging Face config.json in the repo.
+PARAM tokenizer-mode = mistral
+PARAM config-format  = mistral
+PARAM load-format    = mistral
+
+# Reasoning arrives in the `reasoning` delta field. Depth is set per request
+# with "reasoning_effort": low | high | max (default high); the card gives
+# no way to switch it off.
+PARAM reasoning-parser = mistral
+
+# Tool calling: vLLM needs the parser named explicitly, and the flag that
+# enables it. Booleans take an empty value and are emitted bare.
+PARAM enable-auto-tool-choice
+PARAM tool-call-parser = mistral
+
+# Mistral's recommended sampling: temperature 1.0, top_p 1.0, min_p 0.005,
+# one set for every reasoning level. vLLM takes no sampling flags, so these
+# become the server's defaults for any request that does not send its own.
+PARAM override-generation-config = {"temperature": 1.0, "top_p": 1.0, "min_p": 0.005}
+
+# Multi-token prediction: the checkpoint carries a 3-token MTP head, and the
+# card serves with all three. If the spec_decode counters in /metrics show a
+# poor acceptance rate, drop num_speculative_tokens to 2 or 1.
+PARAM speculative-config = {"method": "mtp", "num_speculative_tokens": 3}

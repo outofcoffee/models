@@ -1,0 +1,45 @@
+# Mistral NemoChonk-Nano-95B-A7B-Preview, served locally by llama-server on
+# the 128 GB Mac Studio (M5 Max). Too big for the 32 GB machine.
+#
+# Needs an unmerged llama.cpp build: eauchs/llama.cpp at 374b0e32, the branch
+# of PR #35025 (on top of #35028), the commit these GGUFs were made with.
+# Homebrew's 1.1.1 has no NemoChonk support. See the README for the build.
+#
+# Weights: ox-ox's BF16-MXFP4-MTP build — BF16 trunk, MXFP4 experts as Mistral
+# ships them, plus the MTP head. 59.9 GB in two shards. Text only: the
+# vision encoder is not converted. The GGUF layout can still change before
+# the PRs merge, so a newer llama.cpp may need a re-download.
+PROVIDER llamacpp
+ALIAS    nemochonk-nano-95b-a7b
+CONTEXT  64K           # native window is 1M; check the KV cache size in the
+                       # startup log and raise it if memory allows. On Metal the
+                       # sparse attention runs as a mask, so long contexts cost
+                       # as much as dense attention.
+OUTPUT   32K
+BASEURL  http://127.0.0.1:8086/v1
+
+# Repo and first shard named separately; llama-server fetches the second
+# shard itself.
+PARAM hf  = ox-ox/NemoChonk-Nano-95B-A7B-Preview-GGUF
+PARAM hff = NemoChonk-Nano-95B-A7B-Preview-BF16-MXFP4-MTP-00001-of-00002.gguf
+
+PARAM ngl = 99           # offload every layer to the GPU
+PARAM fa = on            # flash attention
+PARAM jinja              # the chat template from PR #35025, needed for tool calls
+PARAM np = 1             # one slot gets the whole CONTEXT
+
+# Mistral's recommended sampling: one set for every reasoning level.
+# llama.cpp's defaults (top-k 40, min-p 0.05, repeat-penalty 1.1) differ, so
+# top-k is switched off and the rest set explicitly. Reasoning depth is per
+# request: "reasoning_effort": low | high | max (default high).
+PARAM temp = 1.0
+PARAM top-p = 1.0
+PARAM top-k = 0
+PARAM min-p = 0.005
+PARAM repeat-penalty = 1.0
+
+# MTP: the draft head is inside this GGUF. ox-ox measured +20% generation
+# (34.1 vs 28.3 tok/s) at 1 draft token. The head is trained for 3; try 2 or
+# 3 and compare the acceptance rate llama-server logs.
+PARAM spec-type = draft-mtp
+PARAM spec-draft-n-max = 1

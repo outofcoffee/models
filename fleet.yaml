@@ -38,6 +38,11 @@ nodes:
   - name: vllm-1
     kind: cloud
 
+  - name: nemochonk-nano-95b-a7b
+    kind: cloud
+    # 96GB VRAM, RTX PRO 6000 Blackwell — the weights alone are 63 GB
+    instance-type: g7e.2xlarge
+
   - name: glimmer
     host: localhost
   
