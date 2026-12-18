@@ -6,15 +6,16 @@
 # Homebrew's 1.1.1 has no NemoChonk support. See the README for the build.
 #
 # Weights: ox-ox's BF16-MXFP4-MTP build — BF16 trunk, MXFP4 experts as Mistral
-# ships them, plus the MTP head. 59.9 GB in two shards. Text only: the
-# vision encoder is not converted. The GGUF layout can still change before
-# the PRs merge, so a newer llama.cpp may need a re-download.
+# ships them, plus the MTP head. 59.9 GB in two shards. The GGUF layout can
+# still change before the PRs merge, so a newer llama.cpp may need a
+# re-download.
 PROVIDER llamacpp
 ALIAS    nemochonk-nano-95b-a7b
 CONTEXT  64K           # native window is 1M; check the KV cache size in the
                        # startup log and raise it if memory allows. On Metal the
                        # sparse attention runs as a mask, so long contexts cost
-                       # as much as dense attention.
+                       # as much as dense attention: prompt processing drops from
+                       # 787 tok/s at 1K to 379 tok/s at 64K on an M3 Max.
 OUTPUT   32K
 BASEURL  http://127.0.0.1:8086/v1
 
@@ -23,9 +24,16 @@ BASEURL  http://127.0.0.1:8086/v1
 PARAM hf  = ox-ox/NemoChonk-Nano-95B-A7B-Preview-GGUF
 PARAM hff = NemoChonk-Nano-95B-A7B-Preview-BF16-MXFP4-MTP-00001-of-00002.gguf
 
+# Text only. The repo also has a 3.4 GB BF16 vision encoder
+# (mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf); to serve images, swap
+# this line for
+#   PARAM mmproj-url = https://huggingface.co/ox-ox/NemoChonk-Nano-95B-A7B-Preview-GGUF/resolve/main/mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf
+PARAM no-mmproj
+
 PARAM ngl = 99           # offload every layer to the GPU
 PARAM fa = on            # flash attention
-PARAM jinja              # the chat template from PR #35025, needed for tool calls
+PARAM jinja              # the embedded chat template handles tool calls and
+                         # reasoning_effort (low | high | max)
 PARAM np = 1             # one slot gets the whole CONTEXT
 
 # Mistral's recommended sampling: one set for every reasoning level.
@@ -38,8 +46,8 @@ PARAM top-k = 0
 PARAM min-p = 0.005
 PARAM repeat-penalty = 1.0
 
-# MTP: the draft head is inside this GGUF. ox-ox measured +20% generation
-# (34.1 vs 28.3 tok/s) at 1 draft token. The head is trained for 3; try 2 or
-# 3 and compare the acceptance rate llama-server logs.
+# MTP: the draft head is inside this GGUF. On an M3 Max, 1 draft token took
+# generation from 28.3 to 34.1 tok/s with 63% of drafts accepted. At 3 draft
+# tokens acceptance fell to 37% and the gain disappeared, so keep it at 1.
 PARAM spec-type = draft-mtp
 PARAM spec-draft-n-max = 1

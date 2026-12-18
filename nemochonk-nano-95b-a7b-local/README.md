@@ -9,10 +9,35 @@ version, see [`../nemochonk-nano-95b-a7b`](../nemochonk-nano-95b-a7b/README.md).
 
 [ox-ox/NemoChonk-Nano-95B-A7B-Preview-GGUF](https://huggingface.co/ox-ox/NemoChonk-Nano-95B-A7B-Preview-GGUF),
 `BF16-MXFP4-MTP`: BF16 trunk, MXFP4 experts and the MTP head, 59.9 GB in two
-shards. `-hf`/`-hff` downloads both on first run. Text only.
+shards. `-hf`/`-hff` downloads both on first run. The experts keep Mistral's
+original MXFP4 codes, so nothing is requantised.
 
-This is a community conversion, not a Mistral release. The uploader reports
-23–29 tok/s generation on an M3 Max with 128 GB, without MTP.
+The repo also has a 3.4 GB BF16 vision encoder. The Spinloop serves text only
+(`no-mmproj`), and its comment has the `mmproj-url` line to switch vision on.
+
+This is a community conversion, not a Mistral release. The uploader's
+measurements on an M3 Max with 128 GB (Metal, greedy decoding):
+
+| | |
+|---|---|
+| Generation | 28.3 tok/s |
+| Generation with MTP, 1 draft token | 34.1 tok/s, 63% of drafts accepted |
+| Generation with MTP, 3 draft tokens | 37% accepted, no gain |
+| Prompt processing | 787 tok/s at 1K tokens, 379 tok/s at 64K |
+| Key retrieval | correct at 1K, 4K, 11K, 32K and 64K tokens |
+
+The uploader also reports that tool calls and `reasoning_effort` (`low`,
+`high`, `max`) work through the chat template embedded in the GGUF, and that
+vision described a test image correctly. An M5 Max should be faster, but none
+of these numbers were measured on it.
+
+### If a GGUF only answers "le le le"
+
+The Nano checkpoint stores its trunk weights in BF16 next to FP8 scales. Those
+scales are a quantisation grid, not a multiplier. A converter that applies them
+produces a GGUF that loads and runs at full speed but answers "le le le le" to
+every prompt. If you try another uploader's GGUF and get this, the conversion
+is at fault, not your build or settings.
 
 ## Prerequisite: a llama.cpp build with NemoChonk support
 
