@@ -1,0 +1,19 @@
+# Mistral 5 Flash on Mistral's hosted API (La Plateforme). Nothing is served
+# locally: this file only points a harness at api.mistral.ai.
+#
+# The model is the hosted version of the open-weight NemoChonk-Flash-422B-A24B
+# (422B total, 24B active), the larger sibling of ../nemochonk-nano-95b-a7b.
+# It is in Public Preview.
+#
+# The mistral provider configures opencode with Mistral's own client
+# (@ai-sdk/mistral). The generic openai-compatible provider cannot be used:
+# Mistral 5 always reasons and returns message content as a list of
+# thinking/text parts, which the OpenAI-compatible client rejects with
+# "Invalid openai-compatible/openai-compatible-chat stream event".
+# Needs spinloop v1.65.0 or later (the built-in mistral provider). The key comes from
+# MISTRAL_API_KEY in the .env beside this file (gitignored).
+PROVIDER mistral
+MODEL    mistral-5-flash
+ALIAS    mistral-5-flash
+CONTEXT  1M        # Mistral's stated window
+OUTPUT   256K      # Mistral's stated maximum output
