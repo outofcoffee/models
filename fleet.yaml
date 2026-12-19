@@ -45,6 +45,10 @@ nodes:
 
   - name: glimmer
     host: localhost
+
+  - name: muse-glimmer-1.5
+    host: localhost
+    # 32GB MacBook Air M4 — UD-Q5_K_M at 256K with q8 KV, no mmproj
   
   - name: qwen3.8-27b
     host: localhost
