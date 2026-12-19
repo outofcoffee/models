@@ -53,13 +53,18 @@ PARAM hff = Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
 # global-layer KV alone would cost ~6.5 GiB at q8.
 PARAM np = 1         # --parallel: 1 concurrent slot
 
-# Vision is ON (the 1.0 sibling and the previous revision of this
-# config were text-only). --hf-repo fetches the projector for you; it
-# pairs to this quant's own mmproj-Q4_K_M (1.66 GB) — confirm in the
-# startup log that it is not the BF16 one, which would add +2 GiB and
-# blow the budget. Max visual tokens per image is 4,096 natively;
-# pinning it bounds what one screenshot can eat from the 512K slot.
-PARAM image-max-tokens = 4096
+## Vision is ON (the 1.0 sibling and the previous revision of this
+## config were text-only). --hf-repo fetches the projector for you; it
+## pairs to this quant's own mmproj-Q4_K_M (1.66 GB) — confirm in the
+## startup log that it is not the BF16 one, which would add +2 GiB and
+## blow the budget. Max visual tokens per image is 4,096 natively;
+## pinning it bounds what one screenshot can eat from the 512K slot.
+# PARAM image-max-tokens = 4096
+
+# Text-only. The repo publishes mmproj-Muse-Glimmer-30B-Q4_K_XL.gguf beside the
+# weights and --hf-repo would otherwise fetch and load it automatically, adding
+# 1.4 GB for an image path we don't want here.
+PARAM no-mmproj
 
 PARAM fa = on       # flash attention; required for 8-bit KV on Metal
 
