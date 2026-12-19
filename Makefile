@@ -4,7 +4,7 @@
 # pins. The `lint` target downloads the matching release binary into ./bin/
 # on first run and reuses it afterwards, so no prior install is needed.
 
-LINT_VERSION ?= v0.1.0
+LINT_VERSION ?= v0.2.0
 LINT_BIN     := bin/spinloop-lint
 
 UNAME_S := $(shell uname -s)
