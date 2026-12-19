@@ -168,7 +168,7 @@ window the server was launched with.
 
 ## This box, and its 1.0 sibling
 
-`glimmer/` is the Muse Glimmer 1.0 config — same box, port 8082, the
+`muse-glimmer-1.0/` is the Muse Glimmer 1.0 config — same box, port 8082, the
 17 GB K-Quant build at 64K, text-only. Two things to know when moving
 between them: the reasoning kwarg changed name (`reasoning_strength` →
 `reasoning_effort`) and 1.0's 17 GB build has no direct successor

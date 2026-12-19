@@ -43,8 +43,9 @@ nodes:
     # 96GB VRAM, RTX PRO 6000 Blackwell — the weights alone are 63 GB
     instance-type: g7e.2xlarge
 
-  - name: glimmer
+  - name: muse-glimmer-1.0
     host: localhost
+    # 32GB MacBook Air M4 — 17GB K-Quant at 64K, text-only, port 8082
 
   - name: muse-glimmer-1.5
     host: localhost
