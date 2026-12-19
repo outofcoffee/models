@@ -1,6 +1,6 @@
 # Muse-Glimmer-1.5-30B served by llama.cpp on the 32 GB MacBook Air M4,
-# targeting Unsloth's UD-Q4_K_XL build (15.69 GB on disk) at 512K
-# context with a q8_0 KV cache and VISION ON. This is the QAT lineage:
+# targeting Unsloth's UD-Q4_K_XL build (15.69 GB on disk)
+# context with a q8_0 KV cache. This is the QAT lineage:
 # Meta quantisation-aware-trained this model at 4-bit specifically, and
 # Unsloth converts that checkpoint directly — 99.90% of the trained
 # weights bit-exact — so it costs one quant step below UD-Q5_K_M while
@@ -13,7 +13,7 @@
 # architecture muse_glimmer_1_5".
 PROVIDER llamacpp
 ALIAS    muse-glimmer-1.5-30b
-CONTEXT  524288
+CONTEXT  262144
 BASEURL  http://127.0.0.1:8087/v1
 
 PARAM ngl   = 99           # offload all layers to Metal
